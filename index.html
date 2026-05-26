@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宏觀風險監控 · 磐石</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1419;
+    --bg-card: #1a2028;
+    --bg-card-hover: #222a35;
+    --border: #2a3441;
+    --text-primary: #e8eef5;
+    --text-secondary: #8a96a3;
+    --text-muted: #5a6573;
+    --accent: #d4a574;
+    --safe: #6db380;
+    --caution: #d4a574;
+    --warning: #e89968;
+    --danger: #d96459;
+    --serif: 'Fraunces', Georgia, serif;
+    --sans: 'Noto Sans TC', -apple-system, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: var(--sans);
+    line-height: 1.6;
+    min-height: 100vh;
+    padding: 60px 24px;
+    background-image:
+      radial-gradient(circle at 20% 0%, rgba(212, 165, 116, 0.04) 0%, transparent 50%),
+      radial-gradient(circle at 80% 100%, rgba(109, 179, 128, 0.03) 0%, transparent 50%);
+  }
+
+  .container {
+    max-width: 880px;
+    margin: 0 auto;
+  }
+
+  /* Header */
+  header {
+    margin-bottom: 64px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 32px;
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-family: var(--serif);
+    font-weight: 800;
+    font-size: 48px;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+
+  .subtitle {
+    color: var(--text-secondary);
+    font-size: 15px;
+    max-width: 560px;
+  }
+
+  /* Section */
+  section { margin-bottom: 56px; }
+
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed var(--border);
+  }
+
+  .section-number {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+  }
+
+  .section-title {
+    font-family: var(--serif);
+    font-size: 24px;
+    font-weight: 600;
+  }
+
+  .section-note {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-left: auto;
+  }
+
+  /* Indicator Card */
+  .indicator {
+    display: block;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px 28px;
+    margin-bottom: 14px;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .indicator:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--accent);
+    transform: translateX(4px);
+  }
+
+  .indicator::after {
+    content: '↗';
+    position: absolute;
+    top: 24px;
+    right: 28px;
+    color: var(--text-muted);
+    font-size: 18px;
+    transition: all 0.2s ease;
+  }
+
+  .indicator:hover::after {
+    color: var(--accent);
+    transform: translate(2px, -2px);
+  }
+
+  .indicator-header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .indicator-num {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .indicator-name {
+    font-family: var(--serif);
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .indicator-star {
+    color: var(--accent);
+    font-size: 14px;
+  }
+
+  .indicator-desc {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 18px;
+  }
+
+  /* Threshold Bar */
+  .thresholds {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    margin-top: 8px;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .threshold {
+    flex: 1;
+    padding: 10px 14px;
+    font-family: var(--mono);
+    font-size: 12px;
+    text-align: center;
+    border-right: 1px solid var(--border);
+    min-width: 130px;
+  }
+
+  .threshold:last-child { border-right: none; }
+
+  .threshold-label {
+    font-family: var(--sans);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 4px;
+    opacity: 0.7;
+  }
+
+  .threshold.safe { background: rgba(109, 179, 128, 0.08); color: var(--safe); }
+  .threshold.caution { background: rgba(212, 165, 116, 0.08); color: var(--caution); }
+  .threshold.warning { background: rgba(232, 153, 104, 0.1); color: var(--warning); }
+  .threshold.danger { background: rgba(217, 100, 89, 0.1); color: var(--danger); }
+
+  /* Mantra box */
+  .mantra {
+    background: linear-gradient(135deg, rgba(212, 165, 116, 0.08), rgba(212, 165, 116, 0.02));
+    border: 1px solid rgba(212, 165, 116, 0.2);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    padding: 28px 32px;
+    margin-bottom: 56px;
+  }
+
+  .mantra-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  .mantra-rule {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    padding: 8px 0;
+    font-size: 14px;
+    border-bottom: 1px dashed rgba(212, 165, 116, 0.15);
+  }
+
+  .mantra-rule:last-child { border-bottom: none; }
+
+  .mantra-condition {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text-secondary);
+    min-width: 200px;
+  }
+
+  .mantra-action {
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+
+  /* Reminder */
+  .reminder {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 28px 32px;
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.8;
+  }
+
+  .reminder strong {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  /* Footer */
+  footer {
+    margin-top: 80px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    body { padding: 32px 16px; }
+    h1 { font-size: 32px; }
+    .indicator { padding: 20px; }
+    .thresholds { flex-direction: column; }
+    .threshold { border-right: none; border-bottom: 1px solid var(--border); }
+    .threshold:last-child { border-bottom: none; }
+    .mantra { padding: 20px; }
+    .mantra-rule { flex-direction: column; gap: 4px; }
+    .mantra-condition { min-width: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="eyebrow">Banshi · Macro Risk Monitor</div>
+    <h1>宏觀風險監控</h1>
+    <p class="subtitle">每日點開連結看數字,對照警戒水位判斷市場狀態。不直接影響選股訊號,但決定部位大小與停損紀律。</p>
+  </header>
+
+  <!-- 每日必看 -->
+  <section>
+    <div class="section-header">
+      <span class="section-number">01</span>
+      <h2 class="section-title">每日必看</h2>
+      <span class="section-note">早上花 2 分鐘</span>
+    </div>
+
+    <a class="indicator" href="https://fred.stlouisfed.org/series/BAMLH0A0HYM2" target="_blank" rel="noopener">
+      <div class="indicator-header">
+        <span class="indicator-num">01</span>
+        <span class="indicator-name">HY OAS 高收益債利差</span>
+        <span class="indicator-star">★ 最重要</span>
+      </div>
+      <p class="indicator-desc">信用市場的恐懼指標。聰明錢通常先動,領先股市 2-6 個月。</p>
+      <div class="thresholds">
+        <div class="threshold safe"><span class="threshold-label">過度樂觀</span>&lt; 3%</div>
+        <div class="threshold safe"><span class="threshold-label">安全</span>3 – 4.5%</div>
+        <div class="threshold warning"><span class="threshold-label">警戒</span>&gt; 4.5%</div>
+        <div class="threshold danger"><span class="threshold-label">危險</span>&gt; 8%</div>
+      </div>
+    </a>
+
+    <a class="indicator" href="https://fred.stlouisfed.org/series/VIXCLS" target="_blank" rel="noopener">
+      <div class="indicator-header">
+        <span class="indicator-num">02</span>
+        <span class="indicator-name">VIX 股市恐慌指數</span>
+      </div>
+      <p class="indicator-desc">選擇權隱含波動率,反映市場對未來 30 天的恐慌程度。</p>
+      <div class="thresholds">
+        <div class="threshold safe"><span class="threshold-label">過度樂觀</span>&lt; 15</div>
+        <div class="threshold safe"><span class="threshold-label">安全</span>15 – 25</div>
+        <div class="threshold warning"><span class="threshold-label">警戒</span>&gt; 25</div>
+        <div class="threshold danger"><span class="threshold-label">恐慌</span>&gt; 35</div>
+      </div>
+    </a>
+
+    <a class="indicator" href="https://hk.finance.yahoo.com/quote/%5EMOVE/" target="_blank" rel="noopener">
+      <div class="indicator-header">
+        <span class="indicator-num">03</span>
+        <span class="indicator-name">MOVE 債市恐慌指數</span>
+      </div>
+      <p class="indicator-desc">債市的 VIX。債市的人比股市更專業,MOVE 先漲是經典前兆。</p>
+      <div class="thresholds">
+        <div class="threshold safe"><span class="threshold-label">過度樂觀</span>&lt; 80</div>
+        <div class="threshold safe"><span class="threshold-label">安全</span>80 – 120</div>
+        <div class="threshold warning"><span class="threshold-label">警戒</span>&gt; 120</div>
+      </div>
+    </a>
+  </section>
+
+  <!-- 每週看一次 -->
+  <section>
+    <div class="section-header">
+      <span class="section-number">02</span>
+      <h2 class="section-title">每週看一次</h2>
+      <span class="section-note">週六花 10 分鐘</span>
+    </div>
+
+    <a class="indicator" href="https://fred.stlouisfed.org/series/T10Y2Y" target="_blank" rel="noopener">
+      <div class="indicator-header">
+        <span class="indicator-num">04</span>
+        <span class="indicator-name">10年-2年期殖利率曲線</span>
+      </div>
+      <p class="indicator-desc">傳統衰退預警指標。倒掛後距離真正衰退平均 12-18 個月。</p>
+      <div class="thresholds">
+        <div class="threshold safe"><span class="threshold-label">正常</span>&gt; 0</div>
+        <div class="threshold warning"><span class="threshold-label">倒掛預警</span>&lt; 0</div>
+      </div>
+    </a>
+
+    <a class="indicator" href="https://fred.stlouisfed.org/series/T10Y3M" target="_blank" rel="noopener">
+      <div class="indicator-header">
+        <span class="indicator-num">05</span>
+        <span class="indicator-name">10年-3個月期殖利率曲線</span>
+      </div>
+      <p class="indicator-desc">聯準會更看重的指標,比 10Y-2Y 更敏感。</p>
+      <div class="thresholds">
+        <div class="threshold safe"><span class="threshold-label">正常</span>&gt; 0</div>
+        <div class="threshold warning"><span class="threshold-label">倒掛預警</span>&lt; 0</div>
+      </div>
+    </a>
+
+    <a class="indicator" href="https://fred.stlouisfed.org/series/SAHMREALTIME" target="_blank" rel="noopener">
+      <div class="indicator-header">
+        <span class="indicator-num">06</span>
+        <span class="indicator-name">Sahm 衰退指標</span>
+      </div>
+      <p class="indicator-desc">失業率變化速度。1970 年以來抓到每一次衰退,沒漏過。</p>
+      <div class="thresholds">
+        <div class="threshold safe"><span class="threshold-label">安全</span>&lt; 0.5</div>
+        <div class="threshold danger"><span class="threshold-label">衰退已至</span>&gt; 0.5</div>
+      </div>
+    </a>
+
+    <a class="indicator" href="https://fred.stlouisfed.org/series/STLFSI4" target="_blank" rel="noopener">
+      <div class="indicator-header">
+        <span class="indicator-num">07</span>
+        <span class="indicator-name">聖路易聯儲金融壓力指數</span>
+      </div>
+      <p class="indicator-desc">綜合 18 個金融市場變數的壓力指標。</p>
+      <div class="thresholds">
+        <div class="threshold safe"><span class="threshold-label">寬鬆</span>&lt; 0</div>
+        <div class="threshold safe"><span class="threshold-label">正常</span>0 – 0.5</div>
+        <div class="threshold warning"><span class="threshold-label">警戒</span>&gt; 0.5</div>
+        <div class="threshold danger"><span class="threshold-label">危險</span>&gt; 1</div>
+      </div>
+    </a>
+  </section>
+
+  <!-- 操作口訣 -->
+  <div class="mantra">
+    <div class="mantra-title">— 簡單口訣 · HY OAS + VIX + MOVE 三個一起看 —</div>
+    <div class="mantra-rule">
+      <span class="mantra-condition">三個都在「過度樂觀」</span>
+      <span class="mantra-action">市場麻痺,不追高</span>
+    </div>
+    <div class="mantra-rule">
+      <span class="mantra-condition">三個都在「安全」</span>
+      <span class="mantra-action">正常操作</span>
+    </div>
+    <div class="mantra-rule">
+      <span class="mantra-condition">任一個進入「警戒」</span>
+      <span class="mantra-action">新進場部位縮小一半</span>
+    </div>
+    <div class="mantra-rule">
+      <span class="mantra-condition">兩個以上「危險」</span>
+      <span class="mantra-action">停止新進場</span>
+    </div>
+  </div>
+
+  <!-- 提醒 -->
+  <div class="reminder">
+    宏觀指標<strong>不直接影響磐石選股訊號</strong>,只用來決定<strong>部位大小</strong>與<strong>心理準備</strong>。<br>
+    A 級訊號該進還是進,但宏觀紅燈時,單筆部位縮小、停損抓緊一點就好。
+  </div>
+
+  <footer>
+    DATA SOURCE · FRED + YAHOO FINANCE
+  </footer>
+
+</div>
+</body>
+</html>
